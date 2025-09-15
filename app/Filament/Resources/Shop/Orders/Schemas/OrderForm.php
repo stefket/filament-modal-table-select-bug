@@ -4,10 +4,12 @@ namespace App\Filament\Resources\Shop\Orders\Schemas;
 
 use App\Enums\OrderStatus;
 use App\Filament\Clusters\Products\Resources\Products\ProductResource;
+use App\Filament\Resources\Shop\Customers\Tables\CustomersTable;
 use App\Forms\Components\AddressForm;
 use App\Models\Shop\Order;
 use App\Models\Shop\Product;
 use Filament\Actions\Action;
+use Filament\Forms\Components\ModalTableSelect;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\RichEditor;
@@ -79,31 +81,9 @@ class OrderForm
                 ->maxLength(32)
                 ->unique(Order::class, 'number', ignoreRecord: true),
 
-            Select::make('shop_customer_id')
+            ModalTableSelect::make('shop_customer_id')
                 ->relationship('customer', 'name')
-                ->searchable()
-                ->required()
-                ->createOptionForm([
-                    TextInput::make('name')
-                        ->required()
-                        ->maxLength(255),
-
-                    TextInput::make('email')
-                        ->label('Email address')
-                        ->required()
-                        ->email()
-                        ->maxLength(255)
-                        ->unique(),
-
-                    TextInput::make('phone')
-                        ->maxLength(255),
-                ])
-                ->createOptionAction(function (Action $action) {
-                    return $action
-                        ->modalHeading('Create customer')
-                        ->modalSubmitActionLabel('Create customer')
-                        ->modalWidth('lg');
-                }),
+                ->tableConfiguration(CustomersTable::class),
 
             ToggleButtons::make('status')
                 ->inline()
